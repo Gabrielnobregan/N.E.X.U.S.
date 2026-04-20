@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>N.E.X.U.S.</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:      #05070f;
+  --bg2:     #080d1a;
+  --panel:   rgba(8,16,35,0.85);
+  --border:  #0a2040;
+  --accent:  #00ffe7;
+  --accent2: #0088cc;
+  --accent3: #003355;
+  --text:    #b8e8f8;
+  --muted:   #3a6a8a;
+  --ok:      #00ffaa;
+  --warn:    #ffaa00;
+  --danger:  #ff3355;
+  --glow:    rgba(0,255,231,0.15);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+/* Scanlines */
+body::after {
+  content:'';
+  position:fixed;inset:0;
+  background: repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,255,231,0.008) 3px,rgba(0,255,231,0.008) 4px);
+  pointer-events:none;z-index:999;
+}
+
+/* Noise vignette */
+body::before {
+  content:'';
+  position:fixed;inset:0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.7) 100%);
+  pointer-events:none;z-index:998;
+}
+
+/* ── HEADER ── */
+header {
+  width:100%;max-width:1200px;
+  padding:20px 36px 0;
+  display:flex;justify-content:space-between;align-items:flex-end;
+  position:relative;z-index:10;
+}
+
+.logo-block {}
+.logo {
+  font-family:'Rajdhani',sans-serif;
+  font-weight:700;font-size:2.6rem;
+  letter-spacing:.3em;
+  color:var(--accent);
+  text-shadow: 0 0 30px rgba(0,255,231,0.5), 0 0 80px rgba(0,255,231,0.2);
+  line-height:1;
+}
+.logo-sub {
+  font-size:.58rem;letter-spacing:.45em;
+  color:var(--muted);margin-top:4px;
+}
+
+.header-right {
+  text-align:right;font-size:.62rem;
+  line-height:2.2;letter-spacing:.1em;
+  color:var(--muted);
+}
+.pulse-dot {
+  display:inline-block;width:6px;height:6px;
+  border-radius:50%;background:var(--ok);
+  box-shadow:0 0 8px var(--ok);margin-right:6px;
+  animation:pdot 2s infinite;
+}
+@keyframes pdot{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── Separator ── */
+.sep {
+  width:100%;max-width:1200px;
+  height:1px;margin:14px 0;
+  background:linear-gradient(90deg,transparent,var(--accent3),var(--accent2),var(--accent3),transparent);
+  position:relative;z-index:10;
+}
+
+/* ── MAIN ── */
+main {
+  width:100%;max-width:1200px;
+  padding:0 36px 24px;
+  display:grid;
+  grid-template-columns:300px 1fr 240px;
+  grid-template-rows:auto 1fr auto;
+  gap:20px;
+  flex:1;position:relative;z-index:10;
+}
+
+/* ── ORB ── */
+.orb-col {
+  grid-column:1;grid-row:1/4;
+  display:flex;flex-direction:column;
+  align-items:center;gap:12px;
+  padding-top:8px;
+}
+
+#orbCanvas {
+  cursor:pointer;
+  filter:drop-shadow(0 0 20px rgba(0,255,231,0.25));
+  transition:filter .3s;
+}
+#orbCanvas.speaking {
+  filter:drop-shadow(0 0 50px rgba(0,255,231,0.6));
+}
+
+.orb-label {
+  font-size:.6rem;letter-spacing:.45em;color:var(--muted);
+}
+
+.state-badge {
+  font-family:'Rajdhani',sans-serif;font-weight:600;
+  font-size:.75rem;letter-spacing:.3em;
+  padding:4px 20px;
+  border:1px solid var(--accent3);
+  color:var(--accent);
+  background:rgba(0,255,231,0.04);
+  transition:all .3s;text-transform:uppercase;
+}
+.state-badge.speaking {
+  border-color:var(--accent);
+  box-shadow:0 0 16px var(--glow);color:#fff;
+}
+
+/* Equalizer bars */
+.eq-bars {
+  display:flex;gap:3px;align-items:flex-end;height:24px;
+}
+.eq-bar {
+  width:4px;background:var(--accent);border-radius:2px 2px 0 0;
+  height:3px;opacity:.3;transition:height .08s,opacity .08s;
+}
+
+/* Quick commands */
+.quick-section {width:100%;}
+.section-title {
+  font-size:.58rem;letter-spacing:.4em;color:var(--muted);
+  margin-bottom:8px;text-transform:uppercase;
+}
+.qcmd {
+  display:block;width:100%;
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--muted);
+  font-family:'Share Tech Mono',monospace;
+  font-size:.68rem;
+  padding:7px 12px;margin-bottom:5px;
+  cursor:pointer;text-align:left;
+  transition:all .2s;
+}
+.qcmd::before{content:'▶ ';font-size:.5rem;}
+.qcmd:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,255,231,0.04);}
+
+/* ── CHAT ── */
+.chat-col {
+  grid-column:2;grid-row:1/3;
+  display:flex;flex-direction:column;
+  gap:12px;
+}
+
+.chat-log {
+  flex:1;
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:16px;
+  overflow-y:auto;
+  scroll-behavior:smooth;
+  min-height:360px;
+  max-height:420px;
+}
+.chat-log::-webkit-scrollbar{width:3px;}
+.chat-log::-webkit-scrollbar-track{background:transparent;}
+.chat-log::-webkit-scrollbar-thumb{background:var(--accent3);}
+
+.msg{margin-bottom:14px;animation:fadein .3s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.msg .who{
+  font-family:'Rajdhani',sans-serif;font-weight:600;
+  font-size:.6rem;letter-spacing:.35em;margin-bottom:3px;
+  text-transform:uppercase;
+}
+.msg.user .who{color:var(--muted);}
+.msg.nexus .who{color:var(--accent);}
+.msg.system .who{color:var(--ok);}
+.msg .body{font-size:.8rem;line-height:1.75;}
+.msg.user .body{color:#6ab0cc;}
+.msg.nexus .body{color:var(--text);}
+.msg.system .body{color:var(--ok);font-size:.72rem;}
+
+/* ── INPUT ── */
+.input-row {
+  grid-column:2;grid-row:3;
+  display:flex;gap:10px;
+}
+
+#textInput {
+  flex:1;
+  background:var(--panel);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-family:'Share Tech Mono',monospace;
+  font-size:.88rem;
+  padding:12px 16px;
+  outline:none;
+  transition:border-color .3s,box-shadow .3s;
+}
+#textInput:focus{border-color:var(--accent);box-shadow:0 0 12px var(--glow);}
+#textInput::placeholder{color:var(--accent3);}
+
+.btn {
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--accent);
+  font-family:'Rajdhani',sans-serif;font-weight:600;
+  font-size:.72rem;letter-spacing:.2em;
+  padding:0 20px;cursor:pointer;
+  transition:all .2s;text-transform:uppercase;
+}
+.btn:hover{background:rgba(0,255,231,0.08);border-color:var(--accent);box-shadow:0 0 12px var(--glow);}
+#micBtn.recording{border-color:var(--danger);color:var(--danger);animation:mpulse 1s infinite;}
+@keyframes mpulse{0%,100%{box-shadow:0 0 8px rgba(255,51,85,.3)}50%{box-shadow:0 0 20px rgba(255,51,85,.7)}}
+
+/* ── SIDE PANEL ── */
+.side-col {
+  grid-column:3;grid-row:1/4;
+  display:flex;flex-direction:column;gap:14px;
+}
+
+.panel-block {
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:14px;
+}
+.panel-title {
+  font-size:.56rem;letter-spacing:.4em;
+  color:var(--muted);margin-bottom:12px;
+  text-transform:uppercase;
+}
+.metric {
+  display:flex;justify-content:space-between;
+  font-size:.7rem;margin-bottom:5px;color:var(--muted);
+}
+.metric span:last-child{color:var(--accent);}
+.bar-wrap{height:2px;background:var(--border);margin-bottom:10px;}
+.bar-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--accent2),var(--accent));
+  box-shadow:0 0 6px rgba(0,255,231,.4);
+  transition:width 1.2s ease;
+}
+
+.activity-log{
+  font-size:.62rem;color:var(--muted);
+  line-height:2;max-height:180px;overflow-y:auto;
+}
+.activity-log::-webkit-scrollbar{width:2px;}
+.activity-log::-webkit-scrollbar-thumb{background:var(--accent3);}
+
+/* ── FOOTER ── */
+footer {
+  width:100%;max-width:1200px;
+  padding:10px 36px 20px;
+  display:flex;justify-content:space-between;
+  font-size:.58rem;color:var(--accent3);
+  letter-spacing:.15em;position:relative;z-index:10;
+}
+
+/* ── CONN ── */
+#connStatus{
+  position:fixed;top:14px;right:18px;
+  font-size:.58rem;letter-spacing:.2em;
+  color:var(--muted);z-index:1000;
+}
+.cdot{
+  display:inline-block;width:5px;height:5px;
+  border-radius:50%;background:var(--danger);margin-right:5px;
+  transition:background .3s;
+}
+.cdot.on{background:var(--ok);box-shadow:0 0 6px var(--ok);}
+</style>
+</head>
+<body>
+
+<div id="connStatus"><span class="cdot" id="cdot"></span><span id="clabel">OFFLINE</span></div>
+
+<header>
+  <div class="logo-block">
+    <div class="logo">N.E.X.U.S.</div>
+    <div class="logo-sub">NETWORKED EXECUTIVE UNIVERSAL SYSTEM</div>
+  </div>
+  <div class="header-right">
+    <div><span class="pulse-dot"></span>SISTEMAS ATIVOS</div>
+    <div id="clockEl">--:--:--</div>
+    <div id="dateEl">--/--/----</div>
+  </div>
+</header>
+<div class="sep"></div>
+
+<main>
+  <!-- ORB COLUMN -->
+  <div class="orb-col">
+    <canvas id="orbCanvas" width="280" height="280" title="Clique para voz"></canvas>
+    <div class="orb-label">NÚCLEO CENTRAL</div>
+    <div class="state-badge" id="stateBadge">AGUARDANDO</div>
+    <div class="eq-bars" id="eqBars"></div>
+
+    <div class="quick-section" style="margin-top:12px;">
+      <div class="section-title">Comandos Rápidos</div>
+      <button class="qcmd" onclick="sendCmd('Que horas são?')">Que horas são?</button>
+      <button class="qcmd" onclick="sendCmd('Informações do sistema')">Info do sistema</button>
+      <button class="qcmd" onclick="sendCmd('Liste meus arquivos')">Listar arquivos</button>
+      <button class="qcmd" onclick="sendCmd('Pesquise sobre IA em 2025')">Pesquisa web</button>
+      <button class="qcmd" onclick="sendCmd('Quanto espaço tenho no disco?')">Espaço em disco</button>
+      <button class="qcmd" onclick="sendCmd('Previsão do tempo em São Paulo')">Previsão do tempo</button>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat-col">
+    <div class="chat-log" id="chatLog">
+      <div class="msg system">
+        <div class="who">Sistema</div>
+        <div class="body">N.E.X.U.S. v1.0 — Networked Executive Universal System inicializado.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="input-row">
+    <input type="text" id="textInput" placeholder="Digite um comando ou pergunta..." autocomplete="off"/>
+    <button class="btn" id="sendBtn">Enviar</button>
+    <button class="btn" id="micBtn">&#127908; Voz</button>
+  </div>
+
+  <!-- SIDE PANEL -->
+  <div class="side-col">
+    <div class="panel-block">
+      <div class="panel-title">Status do Sistema</div>
+      <div class="metric"><span>CPU</span><span id="cpuV">—</span></div>
+      <div class="bar-wrap"><div class="bar-fill" id="cpuB" style="width:0"></div></div>
+      <div class="metric"><span>MEMÓRIA</span><span id="memV">—</span></div>
+      <div class="bar-wrap"><div class="bar-fill" id="memB" style="width:0"></div></div>
+      <div class="metric"><span>REDE</span><span id="netV">ONLINE</span></div>
+      <div class="bar-wrap"><div class="bar-fill" id="netB" style="width:100%"></div></div>
+      <div class="metric"><span>IA</span><span id="aiV">CLAUDE</span></div>
+      <div class="bar-wrap"><div class="bar-fill" id="aiB" style="width:88%"></div></div>
+    </div>
+
+    <div class="panel-block">
+      <div class="panel-title">Log de Atividade</div>
+      <div class="activity-log" id="actLog"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>N.E.X.U.S. © 2025</span>
+  <span id="wsLabel">WS: DESCONECTADO</span>
+  <span>MODO: EXECUTIVO</span>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════
+// ORB — Partículas 3D
+// ═══════════════════════════════════════════════
+const cv  = document.getElementById('orbCanvas');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height, CX = W/2, CY = H/2;
+const R = 95;
+let speaking = false, intensity = 0, tick = 0;
+
+const PARTS = Array.from({length:300}, () => ({
+  theta: Math.random() * Math.PI * 2,
+  phi:   Math.acos(2*Math.random()-1),
+  br:    R * (.84 + Math.random()*.16),
+  spd:   .00035 + Math.random()*.0006,
+  sz:    .6 + Math.random()*1.6,
+  phase: Math.random()*Math.PI*2,
+  grp:   Math.floor(Math.random()*4),
+}));
+
+const PULSES = Array.from({length:7}, (_,i) => ({
+  prog: i/7, spd: .005+Math.random()*.004
+}));
+
+function lerp(t) {
+  return `rgb(0,${Math.round(90+t*145)},${Math.round(170+t*85)})`;
+}
+
+function drawOrb() {
+  ctx.clearRect(0,0,W,H);
+
+  // Halos
+  [[1.7,.06],[1.4,.1],[1.2,.05]].forEach(([s,a]) => {
+    const hr = R*(s + intensity*.2);
+    const v  = Math.round(intensity*25);
+    ctx.beginPath();
+    ctx.ellipse(CX,CY,hr,hr*.87,0,0,Math.PI*2);
+    ctx.strokeStyle=`rgb(0,${v},${v*3})`;
+    ctx.lineWidth=1;ctx.stroke();
+  });
+
+  // Outline
+  ctx.beginPath();
+  ctx.ellipse(CX,CY,R,R*.87,0,0,Math.PI*2);
+  ctx.strokeStyle=lerp(intensity*.5);
+  ctx.lineWidth=1+intensity*1.5;ctx.stroke();
+
+  // Partículas
+  for (const p of PARTS) {
+    p.theta += p.spd;
+    const wave = intensity*16*Math.sin(tick*.05+p.phase+p.grp*1.5);
+    const r    = p.br+wave;
+    const x    = CX + r*Math.sin(p.phi)*Math.cos(p.theta);
+    const y    = CY + r*Math.sin(p.phi)*Math.sin(p.theta)*.56;
+    const z    = Math.cos(p.phi);
+    const d    = (z+1)/2;
+    const sz   = p.sz*(.5+d*.7)*(1+intensity*.5);
+    ctx.beginPath();
+    ctx.arc(x,y,sz,0,Math.PI*2);
+    ctx.fillStyle=lerp(d*.6+intensity*.4);
+    ctx.fill();
+    if (speaking && Math.random()<.025) {
+      ctx.beginPath();ctx.arc(x,y,sz*2.8,0,Math.PI*2);
+      ctx.strokeStyle='rgba(0,200,180,.12)';ctx.lineWidth=1;ctx.stroke();
+    }
+  }
+
+  // Pulsos ao falar
+  if (speaking) {
+    for (const p of PULSES) {
+      p.prog=(p.prog+p.spd)%1;
+      const pr=R+p.prog*60;
+      const al=(1-p.prog)*45;
+      ctx.beginPath();ctx.ellipse(CX,CY,pr,pr*.87,0,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(0,${Math.round(al*5)},${Math.round(al*4)},${(1-p.prog)*.5})`;
+      ctx.lineWidth=1;ctx.stroke();
+    }
+  }
+
+  // Equalizador
+  if (intensity>.04) {
+    for (let i=0;i<22;i++) {
+      const ang = Math.PI+(i/22)*Math.PI;
+      const bh  = 3+Math.abs(Math.sin(tick*.12+i*.44))*18*intensity;
+      const x1  = CX+Math.cos(ang)*(R+3), y1=CY+Math.sin(ang)*(R+3)*.56;
+      const x2  = CX+Math.cos(ang)*(R+3+bh), y2=CY+Math.sin(ang)*(R+3+bh)*.56;
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
+      ctx.strokeStyle=lerp(.4+intensity*.5);ctx.lineWidth=2;ctx.stroke();
+    }
+  }
+
+  tick++;
+  intensity += ((speaking?1:0)-intensity)*.06;
+  requestAnimationFrame(drawOrb);
+}
+drawOrb();
+
+function setSpeaking(v) {
+  speaking=v;
+  cv.classList.toggle('speaking',v);
+  document.getElementById('stateBadge').textContent = v ? 'PROCESSANDO' : 'AGUARDANDO';
+  document.getElementById('stateBadge').classList.toggle('speaking',v);
+  updateEQ(v);
+}
+
+// EQ bars
+const eqEl = document.getElementById('eqBars');
+for(let i=0;i<14;i++){const b=document.createElement('div');b.className='eq-bar';eqEl.appendChild(b);}
+const eqBars = eqEl.querySelectorAll('.eq-bar');
+let eqIv;
+function updateEQ(on) {
+  clearInterval(eqIv);
+  if(on) eqIv=setInterval(()=>{eqBars.forEach(b=>{b.style.height=(3+Math.random()*18)+'px';b.style.opacity=.3+Math.random()*.7;});},75);
+  else eqBars.forEach(b=>{b.style.height='3px';b.style.opacity='.2';});
+}
+
+// ═══════════════════════════════════════════════
+// WebSocket
+// ═══════════════════════════════════════════════
+let ws, wsTimer;
+function connectWS() {
+  if(ws&&ws.readyState===WebSocket.OPEN)return;
+  ws=new WebSocket('ws://localhost:8765');
+  ws.onopen=()=>{
+    document.getElementById('cdot').classList.add('on');
+    document.getElementById('clabel').textContent='ONLINE';
+    document.getElementById('wsLabel').textContent='WS: CONECTADO';
+    addAct('WebSocket conectado');clearTimeout(wsTimer);
+  };
+  ws.onclose=()=>{
+    document.getElementById('cdot').classList.remove('on');
+    document.getElementById('clabel').textContent='OFFLINE';
+    document.getElementById('wsLabel').textContent='WS: DESCONECTADO';
+    wsTimer=setTimeout(connectWS,3000);
+  };
+  ws.onerror=()=>addAct('Erro de conexão — backend iniciado?');
+  ws.onmessage=ev=>{
+    const d=JSON.parse(ev.data);
+    if(d.type==='response'){addMsg('nexus',d.text);setSpeaking(!!d.speaking);}
+    else if(d.type==='speaking'){setSpeaking(d.speaking);}
+    else if(d.type==='heard'){addMsg('user',d.text);}
+    else if(d.type==='status'){addAct(d.msg);}
+  };
+}
+connectWS();
+
+function send(text){
+  if(ws&&ws.readyState===WebSocket.OPEN){ws.send(JSON.stringify({type:'text',text}));return true;}
+  return false;
+}
+
+// ═══════════════════════════════════════════════
+// UI
+// ═══════════════════════════════════════════════
+const log=document.getElementById('chatLog');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+function addMsg(who,text){
+  const d=document.createElement('div');d.className=`msg ${who}`;
+  const labels={user:'VOCÊ',nexus:'N.E.X.U.S.',system:'SISTEMA'};
+  d.innerHTML=`<div class="who">${labels[who]||who}</div><div class="body">${esc(text)}</div>`;
+  log.appendChild(d);log.scrollTop=log.scrollHeight;
+}
+
+const actLog=document.getElementById('actLog');
+function addAct(msg){
+  const t=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const d=document.createElement('div');d.textContent=`[${t}] ${msg}`;
+  actLog.appendChild(d);actLog.scrollTop=actLog.scrollHeight;
+}
+
+function sendCmd(text){document.getElementById('textInput').value=text;doSend();}
+
+function doSend(){
+  const inp=document.getElementById('textInput');
+  const text=inp.value.trim();if(!text)return;
+  inp.value='';addMsg('user',text);addAct('Enviando: '+text.slice(0,40));
+  if(!send(text)){
+    addAct('Backend offline — modo demo');
+    setTimeout(()=>{setSpeaking(true);addMsg('nexus','Backend Node.js não está rodando. Inicie nexus.js para ativar todas as funções.');setTimeout(()=>setSpeaking(false),3000);},400);
+  }
+}
+
+document.getElementById('sendBtn').onclick=doSend;
+document.getElementById('textInput').addEventListener('keydown',e=>{if(e.key==='Enter')doSend();});
+
+// Microfone (Web Speech API)
+const micBtn=document.getElementById('micBtn');
+let recActive=false;
+micBtn.onclick=()=>{
+  if(recActive)return;
+  if(!('webkitSpeechRecognition'in window||'SpeechRecognition'in window)){
+    addAct('Reconhecimento de voz não suportado neste browser.');return;
+  }
+  recActive=true;
+  micBtn.classList.add('recording');micBtn.textContent='⏹ PARAR';
+  document.getElementById('stateBadge').textContent='OUVINDO...';
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const rec=new SR();rec.lang='pt-BR';
+  rec.onresult=e=>{
+    const t=e.results[0][0].transcript;
+    addMsg('user',t);send(t);
+  };
+  rec.onerror=()=>addAct('Erro no reconhecimento de voz.');
+  rec.onend=()=>{
+    recActive=false;micBtn.classList.remove('recording');
+    micBtn.innerHTML='&#127908; Voz';
+    document.getElementById('stateBadge').textContent='AGUARDANDO';
+  };
+  rec.start();
+};
+
+cv.addEventListener('click',()=>micBtn.click());
+
+// Clock
+function tick2(){
+  const n=new Date();
+  document.getElementById('clockEl').textContent=n.toLocaleTimeString('pt-BR');
+  document.getElementById('dateEl').textContent=n.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+}
+setInterval(tick2,1000);tick2();
+
+// Métricas animadas
+function animMetrics(){
+  const c=20+Math.random()*45,m=42+Math.random()*28;
+  document.getElementById('cpuV').textContent=c.toFixed(0)+'%';
+  document.getElementById('memV').textContent=m.toFixed(0)+'%';
+  document.getElementById('cpuB').style.width=c+'%';
+  document.getElementById('memB').style.width=m+'%';
+}
+setInterval(animMetrics,2800);animMetrics();
+
+// Boas-vindas
+setTimeout(()=>{
+  addMsg('nexus','N.E.X.U.S. online. Networked Executive Universal System operacional. Como posso auxiliá-lo?');
+},1000);
+</script>
+</body>
+</html>

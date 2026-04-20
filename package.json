@@ -1,0 +1,17 @@
+{
+  "name": "nexus",
+  "version": "1.0.0",
+  "description": "N.E.X.U.S. — Networked Executive Universal System",
+  "main": "nexus.js",
+  "scripts": {
+    "start": "node nexus.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.24.3",
+    "say": "^0.16.0",
+    "ws": "^8.20.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
